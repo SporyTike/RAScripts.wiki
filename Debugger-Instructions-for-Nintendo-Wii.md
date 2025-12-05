@@ -8,7 +8,7 @@ The debugger in the Dolphin emulator can be accessed by using the following path
 ```
 addis RT, RA, SI
 ```
-The instruction loads the value in SI and multiplies it with 0x10000. The results is then added to the value in RA with the sum being stored in RT.
+The instruction loads the value stored SI and multiplies it with 0x10000. The results is then added to the value in RA with the sum being stored in RT.
 
 <ins>**Example:**</ins>
 > r3 = 0x81532C40
@@ -20,6 +20,36 @@ The value of 2 (`SI`) is multiplied with 0x10000, resulting in a value of 0x2000
 <ins>**Info:**</ins>
 
 This instruction seems to be often followed with another instruction which uses `RT` to access an address using a small or negative offset. This is done to avoid large offsets for pointers. If such a pointer is accessed, it is recommended to just calculate the full offset together right away by doing `SI * 0x10000 + offset` and using the result as offset for the pointer.
+
+## li (Load Immediate)
+<ins>**Instruction:**</ins>
+```
+lis RX, SI
+```
+The instruction loads the value in `SI` and stores it into `RX`.
+
+<ins>**Example:**</ins>
+```
+lwz r0, 1
+```
+The value of 1 is stored into `r0`, resulting into `r0` being 0x00000001.
+
+## lis (Load Immediate Shifted)
+<ins>**Instruction:**</ins>
+```
+lis RX, SI
+```
+The instruction loads the value in `SI` and multiplies it with 0x10000. The result value is then stored into `RX`.
+
+<ins>**Example:**</ins>
+```
+lwz r3, 0x80D6
+```
+The value of 0x80D6 is multiplied by 0x10000 resulting in 0x80D60000. The result value is then stored into `r3`.
+
+<ins>**Info:**</ins>
+
+Since this instruction writes a fix value into a register, it is often used to set the leading 16-bit of a register used for a pointer.
 
 ## lwz (Load Word and Zero)
 <ins>**Instruction:**</ins>
@@ -54,11 +84,15 @@ The instruction create a memory reference by adding 0x81543340 (`r3`) and an off
 ```
 stw RS, D (RA)
 ```
-The instruction writes the value stored in `RS` to the 16-bit of the address target calculated with `RA` + `D`. The instruction can be interpreted similar to an AddAddress call where `RA` is the value of a pointer address and `D` being the offset.
+The instruction writes the value stored in `RS` to the 32-bit of the address target calculated with `RA` + `D`. The instruction can be interpreted similar to an AddAddress call where `RA` is the value of a pointer address and `D` being the offset.
 
 <ins>**Example:**</ins>
 > r3 = 0x81543340
 ```
 stw r4, 0x14 (r3)
 ```
-The instruction creates a memory reference by adding 0x81543340 (`r3`) and an offset of 0x14 (`D`), resulting into 0x81543354. Then the value stored in `r4` is written into the 16-bit of 0x81543354.
+The instruction creates a memory reference by adding 0x81543340 (`r3`) and an offset of 0x14 (`D`), resulting into 0x81543354. Then the value stored in `r4` is written into the 32-bit of 0x81543354.
+
+<ins>**Info:**</ins>
+
+The instruction name "word" would imply that it's just a 16-bit value write since 32-bit would normally be called double word. However, this instruction extends the 16-bit to 32-bit.
