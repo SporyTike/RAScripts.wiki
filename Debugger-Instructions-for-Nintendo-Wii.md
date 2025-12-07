@@ -8,7 +8,7 @@ The debugger in the Dolphin emulator can be accessed by using the following path
 ```
 addis RT, RA, SI
 ```
-The instruction loads the value stored SI and multiplies it with 0x10000. The results is then added to the value in RA with the sum being stored in RT.
+The instruction loads the value stored in SI and multiplies it with 0x10000. The results is then added to the value in RA with the sum being stored in RT.
 
 <ins>**Example:**</ins>
 > r3 = 0x81532C40
@@ -20,6 +20,28 @@ The value of 2 (`SI`) is multiplied with 0x10000, resulting in a value of 0x2000
 <ins>**Info:**</ins>
 
 This instruction seems to be often followed with another instruction which uses `RT` to access an address using a small or negative offset. This is done to avoid large offsets for pointers. If such a pointer is accessed, it is recommended to just calculate the full offset together right away by doing `SI * 0x10000 + offset` and using the result as offset for the pointer.
+
+## lha (Load Half Algebraic)
+<ins>**Instruction:**</ins>
+```
+lha RT, D (RA)
+```
+The instruction loads the 16-bit value found at the address target calculated with `RA` + `D` and stores it into the lower 16-bit of `RT`. Then it reads Bit15 of `RT` and copies the value of the bit into all bits in the upper 16-bit section.
+
+<ins>**Examples:**</ins>
+> r31 = 0x80D5CF28
+> Mem 0x80D5D0AA = 0x0724
+```
+lha r3, 0x182 (r31)
+```
+The values 0x80D5CF28 (`r31`) and 0x182 (`D`) get added resulting into an address reference of 0x80D5D0AA. The 16-bit value of 0x80D5D0AA is currently 0x0724, so `r3` becomes 0x0000<ins>**0**</ins>724. Then Bit15 is read and checked if it is 0 or 1 and the value of the bit is then copied into Bit16 to Bit31. Since Bit15 of 0x0724 is 0, the final value stored into `r3` is 0x00000724.
+
+> r31 = 0x80D5CF28
+> Mem 0x80D5D0AA = 0x8724
+```
+lha r3, 0x182 (r31)
+```
+The values 0x80D5CF28 (`r31`) and 0x182 (`D`) get added resulting into an address reference of 0x80D5D0AA. The 16-bit value of 0x80D5D0AA is currently 0x8724, so `r3` becomes 0x0000<ins>**8**</ins>724. Then Bit15 is read and checked if it is 0 or 1 and the value of the bit is then copied into Bit16 to Bit31. Since Bit15 of 0x0724 is 1, the final value stored into `r3` is 0xFFFF8724.
 
 ## li (Load Immediate)
 <ins>**Instruction:**</ins>
