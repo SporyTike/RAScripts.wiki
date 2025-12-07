@@ -28,20 +28,21 @@ lha RT, D (RA)
 ```
 The instruction loads the 16-bit value found at the address target calculated with `RA` + `D` and stores it into the lower 16-bit of `RT`. Then it reads Bit15 of `RT` and copies the value of the bit into all bits in the upper 16-bit section.
 
-<ins>**Examples:**</ins>
+<ins>**Example 1:**</ins>
 > r31 = 0x80D5CF28
 > Mem 0x80D5D0AA = 0x0724
 ```
 lha r3, 0x182 (r31)
 ```
-The values 0x80D5CF28 (`r31`) and 0x182 (`D`) get added resulting into an address reference of 0x80D5D0AA. The 16-bit value of 0x80D5D0AA is currently 0x0724, so `r3` becomes 0x0000<ins>**0**</ins>724. Then Bit15 of 0x0724 is read, which is 0. Then 0 is copied into Bit16 to Bit31 of `r3`. So the final value stored into `r3` is 0x00000724.
+The values 0x80D5CF28 (`r31`) and 0x182 (`D`) get added resulting into an address reference of 0x80D5D0AA. The 16-bit value of 0x80D5D0AA is currently 0x0724, so `r3` becomes 0x0000<ins>**0**</ins>724. Then Bit15 of 0x0724 is read, which is 0, and gets copied into Bit16 to Bit31 of `r3`. So the final value stored into `r3` is 0x00000724.
 
+<ins>**Example 2:**</ins>
 > r31 = 0x80D5CF28
 > Mem 0x80D5D0AA = 0x8724
 ```
 lha r3, 0x182 (r31)
 ```
-The values 0x80D5CF28 (`r31`) and 0x182 (`D`) get added resulting into an address reference of 0x80D5D0AA. The 16-bit value of 0x80D5D0AA is currently 0x8724, so `r3` becomes 0x0000<ins>**8**</ins>724. Then Bit15 of 0x8724 is read, which is 1. Then 1 is copied into Bit16 to Bit31 of `r3`. So the final value stored into `r3` is 0xFFFF8724.
+The values 0x80D5CF28 (`r31`) and 0x182 (`D`) get added resulting into an address reference of 0x80D5D0AA. The 16-bit value of 0x80D5D0AA is currently 0x8724, so `r3` becomes 0x0000<ins>**8**</ins>724. Then Bit15 of 0x8724 is read, which is 1, and gets copied into Bit16 to Bit31 of `r3`. So the final value stored into `r3` is 0xFFFF8724.
 
 ## li (Load Immediate)
 <ins>**Instruction:**</ins>
